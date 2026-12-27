@@ -33,6 +33,18 @@
     return ((n % ART.length) + ART.length) % ART.length;
   }
 
+  if (!ART.length) {
+    var failed = document.getElementById("feature") || document.getElementById("archive-grid");
+    if (failed) failed.textContent = "داده‌های گالری بارگذاری نشد؛ صفحه را دوباره بارگذاری کنید.";
+    return;
+  }
+  function artworkImage(img, key) {
+    img.onerror = function () {
+      img.onerror = function () { img.onerror = null; img.alt += " — تصویر در دسترس نیست"; };
+      img.src = "thumbs/" + key + ".webp";
+    };
+    img.src = "web_images/" + key + ".webp";
+  }
   var today = new Date();
   var dn = dayNumber(today);
   var idx = pickOfDay(dn);
@@ -72,7 +84,7 @@
       ["تکنیک", a.medium_fa],
       ["ابعاد", a.dims_fa],
       ["محلِ نگهداری", a.location_fa ? a.location_fa : (a.credit_fa||"").replace(/^مجموعه‌ی /, "موزه‌ی هنر شیکاگو · ") + (a.location_fa ? "" : (a.on_view ? " · " + onViewFa["true"] : " · " + onViewFa["false"]))]
-    ].filter(function (f) { return f[1] && f[1].replace(/[\s·]/g, "").length > 0 && f[1].indexOf("در انبار") < 0 && f[1].indexOf("در تالار") < 0 || (f[0] !== "محلِ نگهداری" && f[1]); }).forEach(function (f) {
+    ].filter(function (f) { return typeof f[1] === "string" && f[1].trim(); }).forEach(function (f) {
       var row = el("div", "fact");
       row.appendChild(el("dt", null, f[0]));
       row.appendChild(el("dd", null, esc(f[1])));
@@ -119,7 +131,7 @@
     var frame = el("div", "art-frame");
     var mat = el("div", "mat");
     var img = document.createElement("img");
-    img.src = "web_images/" + a.key + ".webp";
+    artworkImage(img, a.key);
     img.alt = a.fa + " — " + a.artist_fa;
     img.loading = "eager";
     mat.appendChild(img);
@@ -155,7 +167,7 @@
     grid.innerHTML = "";
     var others = ART.filter(function (x) { return x.key !== a.key; });
     var shift = dn % others.length;
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < Math.min(4, others.length); i++) {
       var x = others[(shift + i) % others.length];
       var link = el("a", "mini");
       link.href = "archive.html#art-" + x.key;
@@ -306,19 +318,26 @@
     renderArchive();
 
     /* ---------- مودالِ جزئیات ---------- */
+    var modalKeyHandler = null;
+    var modalOpener = null;
     function closeModal() {
+      if (modalKeyHandler) document.removeEventListener("keydown", modalKeyHandler);
+      modalKeyHandler = null;
       var back = document.querySelector(".modal-back");
       if (back) back.remove();
       document.body.style.overflow = "";
-      history.replaceState(null, "", location.pathname);
+      history.replaceState(null, "", location.pathname + location.search);
+      if (modalOpener && modalOpener.isConnected) modalOpener.focus();
     }
     function openModal(a) {
       closeModal();
+      modalOpener = document.activeElement;
       document.body.style.overflow = "hidden";
 
       var back = el("div", "modal-back");
       var m = el("div", "modal");
       m.setAttribute("role", "dialog");
+      m.setAttribute("aria-modal", "true");
       m.setAttribute("aria-label", a.fa);
 
       var close = el("button", "modal-close", "✕");
@@ -330,7 +349,7 @@
       var frame = el("div", "art-frame small");
       var mat = el("div", "mat");
       var img = document.createElement("img");
-      img.src = "web_images/" + a.key + ".webp";
+      artworkImage(img, a.key);
       img.alt = a.fa;
       mat.appendChild(img);
       frame.appendChild(mat);
@@ -355,9 +374,12 @@
       document.body.appendChild(back);
 
       back.addEventListener("click", function (e) { if (e.target === back) closeModal(); });
-      document.addEventListener("keydown", function escHandler(e) {
-        if (e.key === "Escape") { closeModal(); document.removeEventListener("keydown", escHandler); }
-      });
+      close.focus();
+      modalKeyHandler = function (e) {
+        if (e.key === "Escape") closeModal();
+        if (e.key === "Tab") { e.preventDefault(); close.focus(); }
+      };
+      document.addEventListener("keydown", modalKeyHandler);
 
       history.replaceState(null, "", "#art-" + a.key);
     }
