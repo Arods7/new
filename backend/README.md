@@ -81,6 +81,7 @@ npm run dev
 | `GET /api/artworks?limit=100&cursor=…` | فقط تابلوهای منتشرشده، با صفحه‌بندی |
 | `GET /api/artworks/:id` | جزئیات عمومیِ نسخهٔ تأییدشده |
 | `GET /api/media/:key` | فقط تصویری که در یک نسخهٔ منتشرشده حضور دارد |
+| `GET /api/admin/telegram/resolve` | دریافت شناسهٔ کانال و وضعیت مدیر بودن ربات؛ بدون نمایش توکن |
 | `GET /api/admin/posts?status=review` | پیش‌نویس‌ها یا نسخه‌های نیازمند بررسی |
 | `GET /api/admin/posts/:id` | جزئیات خصوصی و کپشن اصلی |
 | `PATCH /api/admin/posts/:id` | ذخیره با `expected_revision` و `fields` |

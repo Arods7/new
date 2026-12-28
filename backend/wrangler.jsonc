@@ -15,7 +15,8 @@
     {
       "binding": "DB",
       "database_name": "painting-whisper",
-      "migrations_dir": "migrations"
+      "migrations_dir": "migrations",
+      "database_id": "528c0601-fa18-4e09-bd27-1e13fe6168f8"
     }
   ],
   "vars": {
@@ -41,5 +42,6 @@
         "TELEGRAM_CHANNEL_USERNAME": "painting_whisper"
       }
     }
-  }
+  },
+  "account_id": "381bab080cc11cd81d0f01df21f8b30c"
 }

@@ -22,7 +22,8 @@ async function fixture(fn){
     let result={};
     if(String(url).endsWith('/getFile'))result={file_path:'photos/fixture.png',file_size:image.length};
     if(String(url).endsWith('/getWebhookInfo'))result={url:otherWebhook,pending_update_count:0};
-    if(String(url).endsWith('/getMe'))result={id:12345};
+    if(String(url).endsWith('/getMe'))result={id:12345,username:'test_gallery_bot'};
+    if(String(url).endsWith('/getChat'))result={id:-1001234567890,type:'channel',username:'painting_whisper'};
     if(String(url).endsWith('/getChatMember'))result={status:member};
     return new Response(JSON.stringify({ok:true,result}),{headers:{'content-type':'application/json'}});
   };
@@ -134,6 +135,12 @@ test('Public CORS is restricted and admin/static pages use no-store security hea
  let response=await t.call('/api/artworks','GET',undefined,{origin:'https://paintingwhisper.art'});assert.equal(response.headers.get('access-control-allow-origin'),'https://paintingwhisper.art');
  response=await t.call('/api/artworks','GET',undefined,{origin:'https://attacker.test'});assert.equal(response.headers.get('access-control-allow-origin'),null);
  response=await t.call('/admin/');assert.equal(response.headers.get('cache-control'),'no-store');assert.ok(response.headers.get('content-security-policy').includes("frame-ancestors 'none'"));
+});
+test('The configured public channel can be resolved without exposing bot credentials',async t=>{
+ const response=await t.api('/telegram/resolve');assert.equal(response.status,200);const data=await response.json();
+ assert.equal(data.channel_id,'-1001234567890');assert.equal(data.bot_username,'test_gallery_bot');assert.equal(data.bot_is_admin,true);
+ assert.ok(!JSON.stringify(data).includes('TEST_ONLY'));
+ assert.equal(t.calls.find(c=>c.url.endsWith('/getChat')).body.chat_id,'@painting_whisper');
 });
 test('Webhook setup preserves queued messages and refuses replacing an existing integration without confirmation',async t=>{
  t.setWebhook('https://other.example.test/private-path');

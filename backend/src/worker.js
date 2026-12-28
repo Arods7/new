@@ -165,6 +165,17 @@ async function route(request,env) {
   if(path.startsWith('/api/admin/')) {
     await admin(request,env);
     if(path==='/api/admin/session' && method==='GET') return json({ok:true});
+    if(path==='/api/admin/telegram/resolve' && method==='GET') {
+      const username=String(env.TELEGRAM_CHANNEL_USERNAME||'');
+      if(!/^[A-Za-z0-9_]{5,32}$/.test(username)) fail(503,'channel_not_configured','نام کاربری کانال تنظیم نشده است.');
+      const bot=await telegram(env,'getMe',{});
+      const chat=await telegram(env,'getChat',{chat_id:'@'+username});
+      const id=String(chat.id);
+      if(chat.type!=='channel' || !/^-100\d{5,16}$/.test(id)) fail(409,'invalid_channel','این نشانی یک کانال معتبر نیست.');
+      if(env.TELEGRAM_CHANNEL_ID && id!==String(env.TELEGRAM_CHANNEL_ID)) fail(409,'channel_mismatch','نام کاربری با شناسهٔ کانال تنظیم‌شده مطابقت ندارد.');
+      const membership=await telegram(env,'getChatMember',{chat_id:id,user_id:bot.id});
+      return json({channel_id:id,channel_username:chat.username||username,bot_username:bot.username||'',bot_is_admin:['administrator','creator'].includes(membership.status)});
+    }
     if(path==='/api/admin/telegram' && method==='GET') {
       const hook=await webhookStatus(env);
       return json({channel_id:channelId(env),channel_username:env.TELEGRAM_CHANNEL_USERNAME,webhook_installed:hook.url===url.origin+'/api/telegram/webhook',has_other_webhook:!!hook.url&&hook.url!==url.origin+'/api/telegram/webhook',pending:hook.pending,has_error:hook.has_error});
