@@ -3,10 +3,12 @@ on:
   push:
     paths:
       - 'backend/**'
+      - 'analytics.js'
       - '.github/workflows/backend-ci.yml'
   pull_request:
     paths:
       - 'backend/**'
+      - 'analytics.js'
       - '.github/workflows/backend-ci.yml'
 permissions:
   contents: read
