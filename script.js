@@ -46,6 +46,7 @@
     img.onerror = function () {
       if (record && ["telegram","manual"].includes(record.source_kind)) { img.onerror = null; img.alt += " — تصویر در دسترس نیست"; return; }
       img.onerror = function () { img.onerror = null; img.alt += " — تصویر در دسترس نیست"; };
+      img.removeAttribute("srcset");img.removeAttribute("sizes");
       img.src = "thumbs/" + key + ".webp";
     };
     img.decoding = 'async';
