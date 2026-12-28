@@ -72,6 +72,12 @@ test('Album messages form one draft and preserve a caption arriving later',async
  const post=await t.open();assert.equal(post.images.length,2);assert.equal(post.source_caption,'نام تابلو\nشرح کامل');
  assert.equal((await t.DB.prepare('SELECT COUNT(*) AS n FROM posts').first()).n,1);
 });
+test('An album edit without a media-group field retains its original draft',async t=>{
+ await t.receive(update(1,11,{media_group_id:'123456789'}));const original=await t.open();
+ await t.receive(update(2,11,{caption:'کپشن ویرایش‌شده'}));const edited=await t.open();
+ assert.equal(edited.id,original.id);assert.equal(edited.images.length,1);assert.equal(edited.source_caption,'کپشن ویرایش‌شده');
+ assert.equal((await t.DB.prepare('SELECT COUNT(*) AS n FROM posts').first()).n,1);
+});
 test('Publication requires reviewed title, artist and description',async t=>{
  await t.receive();const post=await t.open();
  assert.equal((await t.api('/posts/'+post.id+'/publish','POST',{expected_revision:post.revision})).status,400);
